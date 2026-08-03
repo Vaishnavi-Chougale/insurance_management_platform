@@ -1,0 +1,129 @@
+@import "tailwindcss";
+
+@theme {
+  --color-slate-950: #f0f9ff; /* soft skyblue page background */
+  --color-slate-900: #ffffff; /* pure white container panels */
+  --color-slate-800: #e0f2fe; /* light skyblue borders and dividers */
+  --color-slate-700: #bae6fd; /* medium skyblue borders */
+  --color-slate-600: #7dd3fc;
+
+  --color-slate-500: #64748b; /* secondary gray/slate text */
+  --color-slate-400: #475569; /* slate body text */
+  --color-slate-300: #334155; /* dark slate text */
+  --color-slate-200: #1e293b; /* darker slate text */
+  --color-slate-100: #0f172a; /* headers text */
+
+  --color-blue-600: #0ea5e9; /* Skyblue primary */
+  --color-blue-500: #38bdf8;
+  --color-blue-400: #7dd3fc;
+
+  --color-indigo-600: #0369a1; /* Navy contrast */
+  --color-indigo-500: #0ea5e9;
+  --color-indigo-400: #38bdf8;
+}
+
+:root {
+  font-family: 'Inter', sans-serif;
+  color-scheme: light;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Outfit', sans-serif;
+}
+
+/* Glassmorphism custom components for Light Theme */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(14, 165, 233, 0.12);
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(14, 165, 233, 0.1);
+  box-shadow: 0 10px 30px rgba(14, 165, 233, 0.04);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.glass-card:hover {
+  background: #ffffff;
+  border-color: rgba(14, 165, 233, 0.3);
+  transform: translateY(-2px);
+  box-shadow: 0 15px 40px rgba(14, 165, 233, 0.1);
+}
+
+.glass-input {
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(14, 165, 233, 0.2);
+  color: #0f172a;
+  transition: all 0.2s ease;
+}
+
+.glass-input:focus {
+  border-color: #0ea5e9;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.2);
+  background: #ffffff;
+}
+
+/* Custom premium gradient text and backgrounds */
+.text-gradient {
+  background: linear-gradient(135deg, #0369a1 0%, #0ea5e9 50%, #0284c7 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.bg-gradient-premium {
+  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #ffffff 100%);
+}
+
+.glow-blue {
+  box-shadow: 0 0 20px rgba(14, 165, 233, 0.15);
+}
+
+.glow-purple {
+  box-shadow: 0 0 20px rgba(2, 132, 199, 0.15);
+}
+
+/* Animated status pulse indicators */
+.pulse-green {
+  box-shadow: 0 0 0 0 rgba(14, 165, 233, 0.7);
+  animation: pulse-g 2s infinite;
+}
+
+@keyframes pulse-g {
+  0% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(14, 165, 233, 0.4);
+  }
+  70% {
+    transform: scale(1);
+    box-shadow: 0 0 0 6px rgba(14, 165, 233, 0);
+  }
+  100% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(14, 165, 233, 0);
+  }
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(240, 249, 255, 0.5);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(14, 165, 233, 0.2);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(14, 165, 233, 0.4);
+}

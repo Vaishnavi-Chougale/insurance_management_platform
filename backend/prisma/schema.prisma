@@ -1,0 +1,120 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id               String     @id @default(uuid())
+  email            String     @unique
+  passwordHash     String
+  role             String     // "ADMIN", "AGENT", "CUSTOMER"
+  createdAt        DateTime   @default(now())
+  customer         Customer?  @relation("SelfAccount")
+  // Customers this user manages, when role === "AGENT". Unused for ADMIN/CUSTOMER.
+  managedCustomers Customer[] @relation("AgentAssignment")
+}
+
+model Customer {
+  id           String    @id @default(uuid())
+  userId       String    @unique
+  user         User      @relation("SelfAccount", fields: [userId], references: [id], onDelete: Cascade)
+  // Which AGENT (User.id, role === "AGENT") this customer is assigned to.
+  // Null = unassigned (visible to ADMIN only, not any AGENT).
+  agentId      String?
+  agent        User?     @relation("AgentAssignment", fields: [agentId], references: [id], onDelete: SetNull)
+  name         String
+  phone        String?
+  address      String?
+  profileImage String?
+  createdAt    DateTime  @default(now())
+  policies     Policy[]
+  claims       Claim[]
+  chatLogs     ChatLog[]
+  documents    Document[]
+  notifications Notification[]
+}
+
+model Policy {
+  id            String           @id @default(uuid())
+  customerId    String
+  customer      Customer         @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  policyNumber  String           @unique
+  type          String           // "Health", "Auto", "Home", "Life"
+  coverageLimit Float
+  premiumAmount Float
+  startDate     DateTime
+  endDate       DateTime
+  status        String           // "Active", "Lapsed", "Cancelled"
+  createdAt     DateTime         @default(now())
+  claims        Claim[]
+  payments      PremiumPayment[]
+  documents     Document[]
+}
+
+model Claim {
+  id               String     @id @default(uuid())
+  policyId         String
+  policy           Policy     @relation(fields: [policyId], references: [id], onDelete: Cascade)
+  customerId       String
+  customer         Customer   @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  claimNumber      String     @unique
+  description      String
+  amountRequested  Float
+  incidentDate     DateTime
+  status           String     // "Pending", "UnderReview", "Approved", "Rejected"
+  riskScore        Float      @default(0.0)
+  riskBadge        String     @default("Medium")
+  riskFactors      String     // Stringified JSON: Array of contributing risk reasons
+  ocrExtractedData String     // Stringified JSON: Key-value map of OCR findings
+  createdAt        DateTime   @default(now())
+  documents        Document[]
+}
+
+model PremiumPayment {
+  id          String   @id @default(uuid())
+  policyId    String
+  policy      Policy   @relation(fields: [policyId], references: [id], onDelete: Cascade)
+  amountPaid  Float
+  paymentDate DateTime?
+  dueDate     DateTime
+  status      String   // "Paid", "Pending", "Overdue"
+  createdAt   DateTime @default(now())
+}
+
+model Document {
+  id         String   @id @default(uuid())
+  claimId    String?
+  claim      Claim?   @relation(fields: [claimId], references: [id], onDelete: SetNull)
+  policyId   String?
+  policy     Policy?  @relation(fields: [policyId], references: [id], onDelete: SetNull)
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  fileName   String
+  filePath   String
+  fileType   String
+  uploadedAt DateTime @default(now())
+}
+
+model ChatLog {
+  id         String   @id @default(uuid())
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  message    String
+  response   String
+  createdAt  DateTime @default(now())
+}
+
+model Notification {
+  id         String   @id @default(uuid())
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  policyId   String?
+  type       String   // "PolicyExpiring", "PolicyLapsed", "PremiumOverdue"
+  message    String
+  isRead     Boolean  @default(false)
+  createdAt  DateTime @default(now())
+}
